@@ -22,3 +22,28 @@ def all_std(db:Session = Depends(get_db)):
     statement = select (Student)
     data = db.scalars(statement).all()
     return data
+
+
+@router.patch("/student/{student_id}")
+def update_student(
+    student_id: int,
+    Std: StudentCreate,
+    db: Session = Depends(get_db)
+):
+    student = db.get(Student, student_id)
+
+    if student is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Student not found"
+        )
+
+    update_data = Std.model_dump(exclude_unset=True)
+
+    for key, value in update_data.items():
+        setattr(student, key, value)
+
+    db.commit()
+    db.refresh(student)
+
+    return student
