@@ -47,3 +47,23 @@ def update_student(
     db.refresh(student)
 
     return student
+@router.patch("/student{student_id}")
+def student_update(student_id : int , 
+                   std: StudentCreate,
+                   db:Session = Depends(get_db)):
+    student = db.get(Student, student_id)
+
+    if student is None:
+        raise HTTPException(
+            status_code = 404, 
+            detail = "Not Found"
+        )
+    update_student = std.model_dump(exclude_unset=True)
+
+    for k , v in update_student.items():
+        setattr(student,k,v)
+
+    db.commit()
+    db.refresh(student)
+
+    return student
