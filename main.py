@@ -1,12 +1,10 @@
-from fastapi import FastAPI , HTTPException , Depends 
-from database import engine,Sessionlocal,Base , get_db
-from model import Student , Teacher
-from schema import StudentCreate
-from sqlalchemy.orm import Session
-from routers import student , teacher
+from fastapi import FastAPI 
+from routers import student,teacher
+from database import Base, engine
+
 Base.metadata.create_all(bind=engine)
 
-app = FastAPI(
+app= FastAPI(
     title ="Student-Portal",
     version = "1.0.1",
     description = "CRUD APPLICATION"

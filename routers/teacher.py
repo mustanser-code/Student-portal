@@ -1,70 +1,45 @@
-from model import Teacher
-from fastapi import APIRouter , HTTPException , Depends
-from schema import TeacherCreate 
+from fastapi import APIRouter ,Depends 
+from database import  get_db
 from sqlalchemy.orm import Session 
-from sqlalchemy import select 
-from database import get_db 
-
+from model import Teacher
+from schema import TeacherCreate 
+from sqlalchemy import select
 
 router = APIRouter()
 
-@router.post("/teacher")
+@router.post('/teacher',status_code = 201)
+def newteacher(tec : TeacherCreate , 
+               db  : Session = Depends(get_db)):
 
-def newteacher(teacher: TeacherCreate, 
-               db : Session = Depends(get_db)):
+    newteacher = Teacher(**tec.model_dump())
 
-    new_teacher = Teacher(**teacher.model_dump())
-    db.add(new_teacher)
+    db.add(newteacher)
     db.commit()
-    db.refresh(new_teacher)
-    return new_teacher
+    db.refresh(newteacher)
+    return newteacher
 
-@router.get('/teacher/{id}')
-def get_by_id(id : int , 
-              db:Session = Depends(get_db)):
-
-    #retriveing teacher whoes id is 4
-    st = select(Teacher).where(Teacher.id == id )
-    result = db.execute(st).scalars().all()
-    if result is None:
-        raise HTTPException(
-            status_code = 404 , 
-            detail = "Not Found"
-        )
-    return result
-
-@router.delete('/teacher/{id}')
-def deleteteacher(id : int , 
-                  db: Session = Depends(get_db)):
-
-    data = db.get(Teacher, id)
-
-    if data is None:
-        raise HTTPException(
-            status_code  = 404,
-            detail = "not found"
-        )
-    db.delete(data)
-    db.commit()
-    return {"Message ": "Delete Teacher"}
-@router.put('/teacher/{id}')
-def updateStudent(id : int ,
-                  tec : TeacherCreate,
+@router.post('/teacher/bulk',status_code = 201)
+def bulkinsertion(teacher: list[TeacherCreate],
                   db:Session = Depends(get_db)):
 
-    result = db.get(Teacher,id)
+    bulk_teacher = [
+        Teacher(**tec.model_dump())
+        for tec in teacher
+    ]
 
-    if result is None:
-        raise HTTPException(
-            status_code = 404,
-            detail = "Not Found"
-        )
+    try:
+        db.add_all(bulk_teacher)
+        db.commit()
+        for tec in teacher:
+            db.refresh(tec)
+        return bulk_teacher
+    except Exception:
+        db.rollback()
+        raise
 
-    update_data = tec.model_dump(exclude_unset=True)
-    for k,v in update_data.items():
-        setattr(result ,k,v)
+@router.get('/teacher',status_code = 200)
+def allteacher(db:Session = Depends(get_db)):
 
-    db.commit ()
-
-    return {'message':'Update done'}
-
+    statement = select(Teacher)
+    qury = db.execute(statement).scalars().all()
+    return qury

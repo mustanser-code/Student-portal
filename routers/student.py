@@ -7,63 +7,71 @@ from schema import StudentCreate
 
 router = APIRouter()
 
-@router.post("/student",status_code = status.HTTP_201_CREATED)
-def addstudent(Std : StudentCreate , db:Session = Depends (get_db)):
+@router.post('/student',status_code = 201)
+def newstudent(std :StudentCreate,
+               db:Session = Depends (get_db)):
 
-    newstudent = model.Student(**Std.model_dump())
+    newstudent = Student(**std.model_dump())
 
-    db.add(newstudent)
-    db.commit()
-    db.refresh(newstudent)
-    return newstudent
+    try:
+        db.add(newstudent)
+        db.commit()
+        db.refresh(newstudent)
+        return newstudent
 
-@router.get("/student",status_code = status.HTTP_201_CREATED)
-def all_std(db:Session = Depends(get_db)):
-    statement = select (Student)
-    data = db.scalars(statement).all()
-    return data
+    except Exception:
+        db.rollback()
+
+# @router.post('/student/bulk',status_code = 201)
+# def bulkinsertion (std: list[StudentCreate],
+#                    db:Session = Depends(get_db)):
+
+#     new_variable = [
+#         Student(**students.model_dump())
+#         for students in std
+#     ]
+
+#     try:
+#         db.add_all(new_variable)
+#         db.commit()
+#         return new_variable
+    
+#     except Exception:
+#         db.close()
+#         raise
 
 
-@router.patch("/student/{student_id}")
-def update_student(
-    student_id: int,
-    Std: StudentCreate,
-    db: Session = Depends(get_db)
-):
-    student = db.get(Student, student_id)
 
-    if student is None:
+
+@router.get('/student')
+def getstudent(db:Session = Depends(get_db)):
+
+    statement = select(Student)
+    query = db.execute(statement).scalars().all()
+    return query
+
+@router.delete('/student/{id}')
+def deletebyid(id : int , 
+               db:Session = Depends(get_db)):
+
+    data = db.get(Student , id)
+    if data is None:
         raise HTTPException(
-            status_code=404,
-            detail="Student not found"
-        )
-
-    update_data = Std.model_dump(exclude_unset=True)
-
-    for key, value in update_data.items():
-        setattr(student, key, value)
-
-    db.commit()
-    db.refresh(student)
-
-    return student
-@router.patch("/student{student_id}")
-def student_update(student_id : int , 
-                   std: StudentCreate,
-                   db:Session = Depends(get_db)):
-    student = db.get(Student, student_id)
-
-    if student is None:
-        raise HTTPException(
-            status_code = 404, 
+            status_code = 404,
             detail = "Not Found"
         )
-    update_student = std.model_dump(exclude_unset=True)
-
-    for k , v in update_student.items():
-        setattr(student,k,v)
-
+    db.delete(data)
     db.commit()
-    db.refresh(student)
+    return {"Message: ", "Student Delete"}
+@router.get('/student/{id}')
+def getbyid(id : int ,
+            db:Session = Depends(get_db)):
 
-    return student
+    data  = db.get(Student , id)
+    if data is None:
+        raise HTTPException (
+            status_code = 404 , 
+            detail = "Not Found"
+        )
+    return data
+

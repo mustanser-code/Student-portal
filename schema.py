@@ -1,18 +1,18 @@
-from pydantic import BaseModel
-
+from pydantic import BaseModel , ConfigDict
 class StudentCreate(BaseModel):
 
     full_name : str
     cgpa : float 
-    phone : int
+    phone : str
     email : str
-    registration_no : int
+    registration_no : str
 
+model_config = ConfigDict (from_attributes = True)
 class TeacherCreate(BaseModel):
 
     full_name  : str
-    phone : int
+    phone : str
     email : str
     employee_id : int 
     designation : str
-
+model_config = ConfigDict (from_attributes = True)
