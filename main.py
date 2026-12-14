@@ -1,5 +1,5 @@
 from fastapi import FastAPI 
-from routers import student,teacher
+from routers import student,teacher,course
 from database import Base, engine
 
 Base.metadata.create_all(bind=engine)
@@ -11,3 +11,7 @@ app= FastAPI(
 )
 app.include_router(student.router)
 app.include_router(teacher.router)
+app.include_router(course.router)
+for route in app.routes:
+    print(type(route), getattr(route, "path", "No path"))
+

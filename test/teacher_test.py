@@ -18,7 +18,7 @@ def test_teacher_byid(client):
     "full_name": "Ali Ahmed",
     "phone": "03001234567",
     "email": "ali.ahmed@gmail.com",
-    "employee_id": 1001,
+    "employee_id": 1002,
     "designation": "Lecturer"
     }
     response = client.post('/teacher',json = data)
@@ -36,7 +36,7 @@ def test_deletebyid(client):
         "full_name": "Ali Ahmed",
         "phone": "03001234567",
         "email": "ali.ahmed@gmail.com",
-        "employee_id": 1001,
+        "employee_id": 1003,
         "designation": "Lecturer"
     }
     result = client.post('/teacher',json= data)

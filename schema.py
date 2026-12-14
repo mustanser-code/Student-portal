@@ -16,3 +16,11 @@ class TeacherCreate(BaseModel):
     employee_id : int 
     designation : str
 model_config = ConfigDict (from_attributes = True)
+
+class CourseCreate (BaseModel):
+
+    title: str
+    course_code: str
+    credit_hrs: int
+    department: str
+model_config = ConfigDict(from_attributes = True)

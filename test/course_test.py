@@ -1,7 +1,7 @@
 def test_newcourse(client):
     data = {
     "title": "Object Oriented Programming",
-    "course_code": "CS202",
+    "course_code": "CS302",
     "credit_hrs": 4,
     "department": "Computer Science"
     }
@@ -13,7 +13,7 @@ def test_courseByid(client):
 
      data = {
         "title": "Object Oriented Programming",
-        "course_code": "CS202",
+        "course_code": "C302",
         "credit_hrs": 4,
         "department": "Computer Science"
         }
@@ -29,3 +29,4 @@ def test_allcourse(client):
 
      response = client.get("/course")
      assert response.status_code == 200
+

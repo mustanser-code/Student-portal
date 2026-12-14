@@ -1,4 +1,4 @@
-from fastapi import APIRouter ,Depends 
+from fastapi import APIRouter ,Depends  ,HTTPException 
 from database import  get_db
 from sqlalchemy.orm import Session 
 from model import Teacher
@@ -17,25 +17,34 @@ def newteacher(tec : TeacherCreate ,
     db.commit()
     db.refresh(newteacher)
     return newteacher
+@router.get('/teacher/{id}')
+def getteacherbyid(id : int , 
+                   db: Session = Depends(get_db)):
 
-@router.post('/teacher/bulk',status_code = 201)
-def bulkinsertion(teacher: list[TeacherCreate],
-                  db:Session = Depends(get_db)):
+    data = db.get(Teacher,id)
 
-    bulk_teacher = [
-        Teacher(**tec.model_dump())
-        for tec in teacher
-    ]
+    if data is None:
+        raise HTTPException (
+            status_code = 404,
+            detail = "Not Found"
+        )
+    return data
 
-    try:
-        db.add_all(bulk_teacher)
-        db.commit()
-        for tec in teacher:
-            db.refresh(tec)
-        return bulk_teacher
-    except Exception:
-        db.rollback()
-        raise
+@router.delete('/teacher/{id}')
+def deletebyid(id : int ,
+               db:Session = Depends(get_db)):
+
+    data = db.get(Teacher,id)
+    if data is None:
+        raise HTTPException(
+            status_code = 404,
+            detail = "Not Found"
+        )
+    db.delete(data)
+    db.commit()
+    return{
+        'Message':f'Teacher deleted by id {id}'
+    }
 
 @router.get('/teacher',status_code = 200)
 def allteacher(db:Session = Depends(get_db)):
