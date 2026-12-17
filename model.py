@@ -1,6 +1,7 @@
 from database import Base
-from sqlalchemy import Column, String, Integer , Float , Boolean ,Numeric
-
+from sqlalchemy import Column, String, Integer , Float , Boolean ,Numeric , ForeignKey
+from sqlalchemy.orm import relationship 
+from sqlalchemy import UniqueConstraint
 class Student(Base):
     __tablename__="student"
     id = Column(Integer,primary_key=True,index = True)
@@ -10,9 +11,13 @@ class Student(Base):
     email= Column(String(100),unique = True , nullable=False)
     registration_no = Column(String(20),unique = True , nullable=False)
     is_active = Column(Boolean,default = True)
+    enrollments = relationship(
+        'Enrollment',
+        back_populates = 'student'
+    )
 
 class Teacher(Base):
-    __tablename__ = "teacher"
+    __tablename__ = "teachers"
 
     id = Column(Integer,primary_key=True,index = True)
     full_name = Column(String(100),nullable=False)
@@ -20,6 +25,9 @@ class Teacher(Base):
     email= Column(String(100),unique = True , nullable=False)
     employee_id = Column(Integer,unique = True , nullable=False)
     designation = Column(String(100),nullable=False)
+    courses = relationship('Course',
+                           back_populates = 'teacher')
+    
 
 class Course(Base):
 
@@ -30,10 +38,33 @@ class Course(Base):
     course_code = Column(String(30),unique =True, nullable=False)
     credit_hrs = Column(Integer,nullable=False)
     department = Column(String(100),nullable=False)
-
+    teacher_id = Column(Integer,ForeignKey('teachers.id'),
+                        nullable = False)
+    teacher = relationship(
+        'Teacher',
+        back_populates = "courses"
+    )
+    enrollments = relationship(
+    'Enrollment',
+    back_populates='course'
+)
 class Enrollment(Base):
     __tablename__ = 'enrollment'
-
-    id = Column(Integer , primary_key =True , index=True)
-    student_id = Column(Integer, nullable = False)
-    teacher_id = Column(Integer,  nullable = False)
+    __table_args__ =(
+        UniqueConstraint('student_id',
+                         'course_id',
+                         name = 'uq_student_course'),)
+    id = Column(Integer ,
+                primary_key =True ,
+                index=True)
+    
+    student_id = Column(Integer,ForeignKey('student.id') , nullable = False)
+    course_id = Column(Integer,ForeignKey('courses.course_id'),nullable = False)
+    student = relationship(
+        'Student',
+        back_populates= "enrollments"
+    )
+    course = relationship(
+        'Course',
+        back_populates='enrollments'
+    )
