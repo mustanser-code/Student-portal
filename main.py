@@ -1,15 +1,10 @@
-from fastapi import FastAPI   #type: ignore
-from routers import student
+from fastapi import FastAPI #type:ignore
+from routers import user
 
-app = FastAPI(  
-    title="Student Portal",
-    description="Student management API",
-    version="1.0.0"
-    )
-
-app.include_router(student.router)
-@app.get('/')
-def application():
-    return {'message':'starting from now'}
-
-
+app = FastAPI(title = "Studen-Portal-system",
+                      description = "Backend service for handling user orders and payment callbacks",
+                      version = '1.0',
+                      license_info={
+        "name": "MIT",
+    },)
+app.include_router(user.router , prefix = '/user',tags = ['User'])
